@@ -20,7 +20,7 @@ Install the packages for your distribution before downloading the archives.
 These include the download tools and Python installer; development packages are
 only needed for a source build.
 
-Arch family, including Omarchy:
+Arch family, including CachyOS and Omarchy:
 
 ```sh
 sudo pacman -S --needed curl python qt6-base qt6-declarative qt6-svg qt6-wayland
@@ -92,6 +92,22 @@ cd "${desktop%.tar.gz}"
 python3 Integrations/Linux/install.py --cli "$HOME/.local/bin/openbar"
 )
 ```
+
+### Select multiple providers on CachyOS or another Linux desktop
+
+With an installer that lists `--providers` in its help, replace the final Python
+command above with this one to show four providers in order.
+
+```sh
+python3 Integrations/Linux/install.py --cli "$HOME/.local/bin/openbar" \
+  --providers antigravity grok codex claude
+```
+
+This selects a custom list and removes the bar's two-provider display limit.
+Sign in locally with `agy`, `grok`, `codex`, and `claude`. The installer does
+not sign you in. On older releases, choose **custom** in Settings, add the
+providers in order and set the bar provider limit to zero. Omit both provider
+options when upgrading to keep your selection.
 
 Add `--omarchy` to the installer command only on Omarchy, or `--no-autostart` to
 disable starting at login. Then open the installed app:

@@ -10,6 +10,28 @@ REPO = Path(__file__).resolve().parents[3]
 
 
 class PackageTests(unittest.TestCase):
+    def test_ordered_provider_install_and_upgrade(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            home = Path(temporary)
+            env = dict(os.environ, HOME=temporary, XDG_CONFIG_HOME=str(home / 'config'),
+                       XDG_DATA_HOME=str(home / 'data'))
+            command = ['python3', str(REPO / 'Integrations/Linux/install.py'),
+                       '--binary', '/usr/bin/true', '--cli', '/usr/bin/true']
+            preferences = home / 'config/openbar/linux.json'
+            providers = ['antigravity', 'grok', 'codex', 'claude']
+            subprocess.run([*command, '--providers', *providers], env=env, check=True, capture_output=True)
+            subprocess.run(command, env=env, check=True, capture_output=True)
+            settings = json.loads(preferences.read_text())
+            self.assertEqual(settings['provider'], 'custom')
+            self.assertEqual(settings['providerOrder'], providers)
+            self.assertEqual(settings['barProviders'], 0)
+            for invalid in [[], ['codex', 'codex'], ['all'], ['bad/id'], ['x' * 81],
+                            [str(i) for i in range(81)], ['codex', '--provider', 'claude']]:
+                with self.subTest(ids=invalid):
+                    result = subprocess.run([*command, '--providers', *invalid], env=env, capture_output=True)
+                    self.assertEqual(result.returncode, 2)
+                    self.assertEqual(json.loads(preferences.read_text()), settings)
+
     def test_symlinked_binary_is_packaged_as_a_regular_file(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
