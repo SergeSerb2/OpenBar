@@ -6,6 +6,8 @@ all of them.
 
 ## Unreleased
 
+- The Linux installer accepts `--providers` to show an ordered list of providers in the dashboard and bar.
+
 - Antigravity shows how to install and sign in to `agy` when local usage is unavailable. The Google account
   setup error also explains how to use a CLI sign-in.
 

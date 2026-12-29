@@ -4,6 +4,7 @@ import argparse
 import datetime
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import tempfile
@@ -64,8 +65,17 @@ def main():
     parser.add_argument('--cli', type=Path)
     parser.add_argument('--omarchy', action='store_true')
     parser.add_argument('--no-autostart', action='store_true')
-    parser.add_argument('--provider')
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument('--provider')
+    selection.add_argument('--providers', nargs='+', metavar='ID',
+                           help='Show these providers in order, including all of them in the bar')
     args = parser.parse_args()
+    if args.providers:
+        ids = args.providers
+        if len(ids) > 80 or len(set(ids)) != len(ids) or any(
+                not re.fullmatch(r'[a-z0-9-]{1,80}', name) or name in {'all', 'both', 'enabled', 'custom'}
+                for name in ids):
+            parser.error('--providers requires up to 80 distinct individual provider IDs')
     binary = args.binary.resolve()
     if not binary.is_file() or not os.access(binary, os.X_OK):
         parser.error('Build openbar-linux first, or pass --binary')
@@ -96,7 +106,9 @@ def main():
         parser.error('Pass --cli with an installed OpenBar Linux CLI executable')
     settings['executable'] = str(Path(cli).resolve())
     settings.setdefault('provider', 'codex')
-    if args.provider:
+    if args.providers:
+        settings.update(provider='custom', providerOrder=args.providers, barProviders=0)
+    elif args.provider:
         settings['provider'] = args.provider
     if args.omarchy:
         settings['showTray'] = False

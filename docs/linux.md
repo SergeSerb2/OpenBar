@@ -11,6 +11,11 @@ The Linux desktop is a lightweight Qt shell over the shared OpenBar CLI. See the
 [Linux guide](https://github.com/SergeSerb2/OpenBar/blob/main/Integrations/Linux/README.md) for installation, settings, the local
 socket interface, and isolated runtime tests.
 
+On CachyOS, follow the Arch package instructions in the Linux guide. Pass
+`--providers antigravity grok codex claude` to the desktop installer to show all
+four providers in that order. The list uses each provider's default account.
+Use `--provider` for a single selection or omit both options to keep existing settings.
+
 Installation uses absolute `XDG_CONFIG_HOME` and `XDG_DATA_HOME` overrides, falling
 back to `~/.config` and `~/.local/share` for unset, empty, or relative values.
 The executable remains in `~/.local/bin`, regardless of `XDG_BIN_HOME`.
